@@ -1,26 +1,19 @@
-local Players = game:GetService("Players")
-local localPlayer = player or Players.LocalPlayer
+local playerDropdown = tab:AddDropdown("Select Player", function(selected)
+    print("Selected:", selected)
+end)
 
-local function formatPlayerLabel(p)
-    if p.DisplayName ~= p.Name then
-        return string.format("%s (@%s)", p.DisplayName, p.Name)
+local function refreshPlayers()
+    local list = {}
+    for _, plr in ipairs(game:GetService("Players"):GetPlayers()) do
+        table.insert(list, plr.Name)
     end
-    return p.Name
+    playerDropdown:Refresh(list)
 end
 
-local function addPlayerToDropdown(p)
-    if p ~= localPlayer and p.Parent == Players then
-        pcall(function()
-            singleTargetDropdown:Add(formatPlayerLabel(p))
-        end)
-    end
-end
+refreshPlayers()
 
-for _, p in ipairs(Players:GetPlayers()) do
-    addPlayerToDropdown(p)
-end
-
-Players.PlayerAdded:Connect(function(p)
-    task.wait(1)
-    addPlayerToDropdown(p)
+game:GetService("Players").PlayerAdded:Connect(refreshPlayers)
+game:GetService("Players").PlayerRemoving:Connect(function()
+    task.wait(0.1)
+    refreshPlayers()
 end)
