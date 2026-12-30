@@ -1,19 +1,85 @@
+local Players = game:GetService("Players")
+
+local selectedUserId = nil
+local selectedLabel = nil
+local isTargetActive = false
+local labelToUserId = {}
+
+local function formatPlayerLabel(plr)
+    return string.format("%s (@%s)", plr.DisplayName, plr.Name)
+end
+
 local playerDropdown = tab:AddDropdown("Select Player", function(selected)
-    print("Selected:", selected)
+    selectedLabel = selected
+    selectedUserId = labelToUserId[selected]
+    print("Selected:", selected, "UserId:", selectedUserId)
 end)
 
-local function refreshPlayers()
-    local list = {}
-    for _, plr in ipairs(game:GetService("Players"):GetPlayers()) do
-        table.insert(list, plr.Name)
+local targetSwitch = tab:AddSwitch("Target Selected Player", function(state)
+    isTargetActive = state
+    print("Target switch:", state)
+end)
+
+local function getTargetPlayer()
+    if not selectedUserId then
+        return nil
     end
-    playerDropdown:Refresh(list)
+    return Players:GetPlayerByUserId(selectedUserId)
 end
+
+local function refreshPlayers(preferredUserId)
+    local list = {}
+    labelToUserId = {}
+    local preferredLabel = nil
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        local label = formatPlayerLabel(plr)
+        table.insert(list, label)
+        labelToUserId[label] = plr.UserId
+
+        if preferredUserId and plr.UserId == preferredUserId then
+            preferredLabel = label
+        end
+    end
+
+    table.sort(list)
+    playerDropdown:Refresh(list)
+
+    if preferredLabel then
+        selectedUserId = preferredUserId
+        selectedLabel = preferredLabel
+        if playerDropdown.Set then
+            playerDropdown:Set(preferredLabel)
+        end
+    end
+end
+
+-- Main loop para sa active switch
+task.spawn(function()
+    while true do
+        if isTargetActive then
+            local target = getTargetPlayer()
+            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") then
+                -- Target logic mo dito (e.g., spectate, teleport, aim)
+            end
+        end
+        task.wait(0.1)
+    end
+end)
 
 refreshPlayers()
 
-game:GetService("Players").PlayerAdded:Connect(refreshPlayers)
-game:GetService("Players").PlayerRemoving:Connect(function()
+Players.PlayerAdded:Connect(function(plr)
     task.wait(0.1)
-    refreshPlayers()
+    if selectedUserId and plr.UserId == selectedUserId then
+        refreshPlayers(plr.UserId)
+    else
+        refreshPlayers(selectedUserId)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(plr)
+    task.wait(0.1)
+    -- Pinapanatili ang selectedUserId at isTargetActive para naka-abang pag rejoin
+    refreshPlayers(selectedUserId)
 end)
