@@ -8,29 +8,19 @@ local function formatPlayerLabel(p)
     return p.Name
 end
 
-local function RefreshDropdowns()
-    pcall(function()
-        if singleTargetDropdown.Clear then
-            singleTargetDropdown:Clear()
-        elseif singleTargetDropdown.Refresh then
-            singleTargetDropdown:Refresh({})
-        end
-
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= localPlayer then
-                singleTargetDropdown:Add(formatPlayerLabel(p))
-            end
-        end
-    end)
-end
-
-RefreshDropdowns()
-
-Players.PlayerAdded:Connect(function(p)
-    task.wait(1)
+local function addPlayerToDropdown(p)
     if p ~= localPlayer and p.Parent == Players then
         pcall(function()
             singleTargetDropdown:Add(formatPlayerLabel(p))
         end)
     end
+end
+
+for _, p in ipairs(Players:GetPlayers()) do
+    addPlayerToDropdown(p)
+end
+
+Players.PlayerAdded:Connect(function(p)
+    task.wait(1)
+    addPlayerToDropdown(p)
 end)
