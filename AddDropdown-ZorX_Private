@@ -1,13 +1,19 @@
-local playerDropdown = tab:AddDropdown("Select Player", function(selectedName, data)
-    print("Selected:", selectedName, "UserId:", data and data.userId)
+local playerDropdown = tab:AddDropdown("Select Player", function(selected)
+    print("Selected:", selected)
 end)
 
-playerDropdown:RefreshPlayers(true)  -- exclude local player
+local function refreshPlayers()
+    local list = {}
+    for _, plr in ipairs(game:GetService("Players"):GetPlayers()) do
+        table.insert(list, plr.Name)
+    end
+    playerDropdown:Refresh(list)
+end
 
-game:GetService("Players").PlayerAdded:Connect(function()
-    playerDropdown:RefreshPlayers(true)
-end)
+refreshPlayers()
+
+game:GetService("Players").PlayerAdded:Connect(refreshPlayers)
 game:GetService("Players").PlayerRemoving:Connect(function()
     task.wait(0.1)
-    playerDropdown:RefreshPlayers(true)
+    refreshPlayers()
 end)
