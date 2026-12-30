@@ -1,5 +1,4 @@
 local playerDropdown = tab:AddDropdown("Select Player", function(selectedName, data)
-    -- data.userId ang gamitin mo, hindi Player object
     print("Selected:", selectedName, "UserId:", data and data.userId)
 end)
 
