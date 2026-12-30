@@ -83,3 +83,10 @@ Players.PlayerRemoving:Connect(function(plr)
     -- Pinapanatili ang selectedUserId at isTargetActive para naka-abang pag rejoin
     refreshPlayers(selectedUserId)
 end)
+
+
+
+
+
+
+Out of local registers when trying to allocate
